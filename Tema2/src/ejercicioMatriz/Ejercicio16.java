@@ -9,13 +9,13 @@ public class Ejercicio16 {
                 // comprobar las 8 casillas adyacentes
                 for (int k = i - 1; k <= i + 1; k++) {
                     for (int l = j - 1; l <= j + 1; l++) {
-                        // evitar comprobar la propia casilla
+                        // evitar la casilla del centro
                         if (k == i && l == j) {
                             continue;
                         }
                         // comprobar que estamos dentro de la matriz
                         if (k >= 0 && k < datos.length && l >= 0 && l < datos[k].length) {
-                            //comprobar si el numero es par de la matriz datos
+                            //comprobar si el numero es par
                             if (datos[k][l] % 2 == 0) {
                                 con++;
                             }
