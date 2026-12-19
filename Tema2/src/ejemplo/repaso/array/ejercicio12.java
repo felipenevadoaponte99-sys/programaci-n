@@ -1,7 +1,7 @@
 package ejemplo.repaso;
 
 import java.util.Scanner;
-
+//122
 public class ejercicio12 {
     static Scanner teclado = new Scanner(System.in);
     static void muestra(int[] num) {
