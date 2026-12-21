@@ -5,13 +5,6 @@ import ejemplo.ejemplo2.MaquinaException;
 
 public class Maquina {
     /**
-     * defino los parametros privados
-     */
-    private double monedero;
-    private int nummeroCafe;
-    private int nummeroLeche;
-    private int nummeroVaso;
-    /**
      * Preparo las constante staticas para que no se cambien y final para que no cambie el valor
      */
     public static final int NUMERO_CAFE_MAX = 50;
@@ -23,13 +16,20 @@ public class Maquina {
     public static final double CAFE_LECHE = 1.5;
 
     /**
+     * defino los parametros privados
+     */
+    private double monedero;
+    private int nummeroCafe;
+    private int nummeroLeche;
+    private int nummeroVaso;
+
+    /**
      * Construtor que asigna un saldo por defecto
      */
     public Maquina() {
         this.monedero = 20;
-        nummeroCafe = NUMERO_CAFE_MAX;
-        nummeroLeche = NUMERO_LECHE_MAX;
-        nummeroVaso = NUMERO_VASO_MAX;
+        recargaMaquina();
+
     }
 
     /**
@@ -39,195 +39,80 @@ public class Maquina {
      */
     public Maquina(double monedero) {
         this.monedero = monedero;
-        nummeroCafe = NUMERO_CAFE_MAX;
-        nummeroLeche = NUMERO_LECHE_MAX;
-        nummeroVaso = NUMERO_VASO_MAX;
+        recargaMaquina();
+
     }
 
-    /**
-     * una unica consulta donde realizamos todo el calculo para servi al cliente y dar las respuestas
-     *
-     * @param pago //el dinero del cleinte
-     * @param tipo // que tipo de cafe quiere
-     * @throws MaquinaException //las ventanas de excesione en caso de que aya un error que podamos controlar
-     */
+    public void comprovarDisponivilidad(int tipo) throws MaquinaException {
+        if (nummeroVaso < 0) {
+            throw new MaquinaException("no quedan vasos");
+        }
+        if (tipo == 1) {
+            if (nummeroCafe < 0) {
+                throw new MaquinaException("no quedan caxulas de cafe");
+            }
+        } else if (tipo == 2) {
+            if (nummeroLeche < 0) {
+                throw new MaquinaException("no quedan caxulas de leche");
+            }
+        } else {
+            if (nummeroCafe < 0) {
+                throw new MaquinaException("no quedan caxulas de cafe");
+            }
+            if (nummeroLeche < 0) {
+                throw new MaquinaException("no quedan caxulas de leche");
+            }
+        }
+    }
+
+    public void gestionarDinero(double pago, int tipo) throws MaquinaException {
+        if (tipo == 1) {
+            if (pago < CAFE) {
+                throw new MaquinaException("El precio del producto es " + CAFE + " euro, no " + pago + " euros");
+            } else if (CAFE == pago) {
+                monedero += pago;
+            } else {
+                double resto = pago - CAFE;
+                monedero -= resto;
+                System.out.printf("Recoge tu cambio de %.2f euros\n", resto);
+            }
+        } else if (tipo == 2) {
+            if (pago < LECHE) {
+                throw new MaquinaException("El precio del producto es " + LECHE + " euro, no " + pago + " euros");
+            }else if (LECHE == pago) {
+                monedero += pago;
+            } else {
+                double resto = pago - LECHE;
+                monedero -= resto;
+                System.out.printf("Recoge tu cambio de %.2f euros\n", resto);
+            }
+        } else {
+            if (pago < CAFE_LECHE) {
+                throw new MaquinaException("El precio del producto es " + CAFE_LECHE + " euro, no " + pago + " euros");
+            }else if (CAFE_LECHE == pago) {
+                monedero += pago;
+            } else {
+                double resto = pago - CAFE_LECHE;
+                monedero -= resto;
+                System.out.printf("Recoge tu cambio de %.2f euros\n", resto);
+            }
+        }
+    }
 
     public void servir(double pago, int tipo) throws MaquinaException {
-        /**
-         * en esta zona preparamos los parametros para poder reutilizar el codigo para cada variable
-         */
-        int tipoServicio = 0;
-        double precio = 0.0;
-        String respuesta = "?";
-        if (tipo == 1) {
-            tipoServicio = nummeroCafe;
-            precio = CAFE;
-            respuesta = " cafe ";
-        } else if (tipo == 2) {
-            tipoServicio = nummeroLeche;
-            precio = LECHE;
-            respuesta = " leche ";
-        } else {
-            if (nummeroCafe != 0 && nummeroLeche != 0) {
-                tipoServicio = nummeroCafe;
-            } else {
-                tipoServicio = 0;
-            }
-            precio = CAFE_LECHE;
-            respuesta = " cafe con leche ";
-        }
-        /**
-         * aqui se inicia el codigo del servicio
-         */
-        if (tipoServicio > 0) {// ¿hay caxulas?
-            if (nummeroVaso > 0) {//¿hay vasos?
-                if (pago < precio) {//¿As insertado el suficiente dinero?
-                    throw new MaquinaException("El precio de la caxula de" + respuesta + "cuestesta " + precio + " euro, no " + pago + " euros");
-                    //System.out.println("el cafe solo cuestesta 1 euro, no " + pago + " euros");
-                } else if (pago >= precio) {//si el pago es exato o es superior de lo requerid, teniendo encuenta el cambio exitente
-                    if (precio == pago) {
-                        monedero += precio;
-                        if (tipo == 1) {
-                            nummeroCafe--;
-                        } else if (tipo == 2) {
-                            nummeroLeche--;
-                        } else {
-                            nummeroCafe--;
-                            nummeroLeche--;
-                        }
-                        nummeroVaso--;
-                    } else if (monedero > pago) {
-                        double resto = pago - precio;
-                        monedero -= resto;
-                        if (tipo == 1) {
-                            nummeroCafe--;
-                        } else if (tipo == 2) {
-                            nummeroLeche--;
-                        } else {
-                            nummeroCafe--;
-                            nummeroLeche--;
-                        }
-                        nummeroVaso--;
-                        System.out.printf("Recoge tu cambio de %.2f euros\n", resto);
-                    } else {
-                        throw new MaquinaException("no hay suficiente cambio");
-                        //System.out.println("no hay suficiente cambio");
-                    }
-                }
-            } else {
-                throw new MaquinaException("no quedan vasos");
-                //System.out.println("no quedan vasos");
-            }
-        } else {
-            throw new MaquinaException("no quedan caxulas de" + respuesta);
-            //System.out.println("no quedan caxulas de cafe");
-        }
-    }
-/*
-    public void servirCafe(double pago) throws MaquinaException {
-        if (nummeroCafe > 0) {
-            if (nummeroVaso > 0) {
-                if (pago < CAFE) {
-                    throw new MaquinaException("el cafe solo cuestesta 1 euro, no " + pago + " euros");
-                    //System.out.println("el cafe solo cuestesta 1 euro, no " + pago + " euros");
-                } else if (pago >= CAFE) {
-                    if (CAFE == pago) {
-                        monedero += CAFE;
-                        nummeroCafe--;
-                        nummeroVaso--;
-                    } else if (monedero > pago) {
-                        double resto = pago - CAFE;
-                        monedero -= resto;
-                        nummeroCafe--;
-                        nummeroVaso--;
-                        System.out.printf("Recoge tu cambio de %.2f euros\n", resto);
-                    } else {
-                        throw new MaquinaException("no hay suficiente cambio");
-                        //System.out.println("no hay suficiente cambio");
-                    }
-                }
-            } else {
-                throw new MaquinaException("no quedan vasos");
-                //System.out.println("no quedan vasos");
-            }
-        } else {
-            throw new MaquinaException("no quedan caxulas de cafes");
-            //System.out.println("no quedan caxulas de cafe");
-        }
-    }
-
-    public void servirLeche(double pago) throws MaquinaException {
-        if (nummeroLeche > 0) {
-            if (nummeroVaso > 0) {
-                if (pago < LECHE) {
-                    throw new MaquinaException("la leche solo cuestesta 0.8 euro, no " + pago + " euros");
-                    //System.out.println("la leche solo cuestesta 0.8 euro, no " + pago + " euros");
-                } else if (pago >= LECHE) {
-                    if (LECHE == pago) {
-                        monedero += LECHE;
-                        nummeroLeche--;
-                        nummeroVaso--;
-                    } else if (monedero > pago) {
-                        double resto = pago - LECHE;
-                        monedero -= resto;
-                        nummeroLeche--;
-                        nummeroVaso--;
-                        System.out.printf("Recoge tu cambio de %.2f euros\n", resto);
-                    } else {
-                        throw new MaquinaException("no hay suficiente cambio");
-                        //System.out.println("no hay suficiente cambio");
-                    }
-                }
-            } else {
-                throw new MaquinaException("no quedan vasos");
-                //System.out.println("no quedan vasos");
-            }
-        } else {
-            throw new MaquinaException("no quedan caxulas de leche");
-            //System.out.println("no quedan caxulas de leche");
-        }
-    }
-
-    public void servirCafeLeche(double pago) throws MaquinaException {
-        if (nummeroCafe > 0) {
-            if (nummeroLeche > 0) {
-                if (nummeroVaso > 0) {
-                    if (pago < CAFE_LECHE) {
-                        throw new MaquinaException("el cafe con leche solo cuestesta 1.5 euro, no " + pago + " euros");
-                        //System.out.println("el cafe con leche solo cuestesta 1.5 euro, no " + pago + " euros");
-                    } else if (pago >= CAFE_LECHE) {
-                        if (CAFE_LECHE == pago) {
-                            monedero += CAFE_LECHE;
-                            nummeroLeche--;
-                            nummeroCafe--;
-                            nummeroVaso--;
-                        } else if (monedero > pago) {
-                            double resto = pago - CAFE_LECHE;
-                            monedero -= resto;
-                            nummeroLeche--;
-                            nummeroCafe--;
-                            nummeroVaso--;
-                            System.out.printf("Recoge tu cambio de %.2f euros\n", resto);
-                        } else {
-                            throw new MaquinaException("no hay suficiente cambio");
-                            //System.out.println("no hay suficiente cambio");
-                        }
-                    }
+        comprovarDisponivilidad(tipo);
+        gestionarDinero(pago, tipo);
+                if (tipo == 1) {
+                    nummeroCafe--;
+                } else if (tipo == 2) {
+                    nummeroLeche--;
                 } else {
-                    throw new MaquinaException("no quedan vasos");
-                    //System.out.println("no quedan vasos");
+                    nummeroCafe--;
+                    nummeroLeche--;
                 }
-            } else {
-                throw new MaquinaException("no quedan caxulas de leche");
-                //System.out.println("no quedan caxulas de leche");
-            }
-        } else {
-            throw new MaquinaException("no quedan caxulas de cafe");
-            //System.out.println("no quedan caxulas de cafe");
-        }
-    }
-*/
+                nummeroVaso--;
 
+    }
     /**
      * devuelve la cantida de cambio que hay
      *
@@ -279,13 +164,4 @@ public class Maquina {
         nummeroLeche = NUMERO_LECHE_MAX;
         nummeroVaso = NUMERO_VASO_MAX;
     }
-    /*public void setMonedero(double monedero) {
-        this.monedero = monedero;
-    }
-
-    public void setRecarga(int nummeroCafe, int nummeroLeche, int nummeroVaso) {
-        this.nummeroCafe = nummeroCafe;
-        this.nummeroLeche = nummeroLeche;
-        this.nummeroVaso = nummeroVaso;
-    }*/
 }

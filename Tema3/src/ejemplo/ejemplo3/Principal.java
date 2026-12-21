@@ -33,17 +33,14 @@ public class Principal {
                     double pagoCafe = ejemplo.Chetos.Cheats.leerDouble("$$Inserte el dinero");
                     try {
                         maquina1.servir(pagoCafe, opcion);
-                        //maquina1.servirCafe(pagoCafe);
                     } catch (MaquinaException e) {
                         throw new RuntimeException(e.getMessage());
                     }
-                    //double dineroInsetado = ejemplo.Chetos.Cheats.leerDouble("Cuanto dinero desea retirar?");
                     break;
                 case 2:
                     double pagoLeche = ejemplo.Chetos.Cheats.leerDouble("$$Inserte el dinero");
                     try {
                         maquina1.servir(pagoLeche, opcion);
-                        //maquina1.servirLeche(pagoLeche);
                     } catch (MaquinaException e) {
                         throw new RuntimeException(e.getMessage());
                     }
@@ -52,7 +49,6 @@ public class Principal {
                     double pagoCafeConLeche = ejemplo.Chetos.Cheats.leerDouble("$$Inserte el dinero");
                     try {
                         maquina1.servir(pagoCafeConLeche, opcion);
-                        //maquina1.servirCafeLeche(pagoCafeConLeche);
                     } catch (MaquinaException e) {
                         throw new RuntimeException(e.getMessage());
                     }
@@ -75,11 +71,9 @@ public class Principal {
                     switch (opcion) {
                         case 1:
                             maquina1.recargaMaquina();
-                            //maquina1.setRecarga(50,50,80);
                             break;
                         case 2:
                             maquina1.vaciarMonedero();
-                            //maquina1.setMonedero(0);
                             break;
                         case 3:
                             System.out.println("#no se a realizado cambios#");
